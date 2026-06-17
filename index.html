@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Tic Tac Toe Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #0047FF;
+            --x-color: #2962FF;
+            --o-color: #FF8000;
+            --bg-body: #e2e8f0;
+            --border-line: #d1d9e6;
+            --status-bg: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: flex;
+            background: #e1dede;
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 40px;
+            padding: 35px;
+            gap: 30px;
+            border: 10px solid #a75f5f;
+            outline: 2px solid var(--border-line);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.1);
+        }
+
+        .game-side {
+            flex: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-scores {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .score-box {
+            background: white;
+            padding: 10px 25px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 110px;
+            border: 1px solid #edf2f7;
+        }
+
+        .score-box small {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #0f0f0f;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .score-box span { font-size: 1.6rem; font-weight: 800; }
+        .x-score span { color: var(--x-color); }
+        .o-score span { color: var(--o-color); }
+        .draw-score span { color: #777474; }
+
+        .turn-indicator {
+            background: var(--status-bg);
+            padding: 8px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #0b0c0c;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            grid-template-rows: repeat(3, 120px);
+            gap: 12px;
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 25px;
+            border: 1px solid var(--border-line);
+        }
+
+        .cell {
+            background: white;
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .cell:hover { transform: translateY(-3px); border-color: var(--primary-blue); }
+        .cell.x-text { color: var(--x-color); }
+        .cell.o-text { color: var(--o-color); }
+        .cell.winner-cell { background: #2ecc71 !important; color: white !important; }
+
+        .stats-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-left: 2px solid #f1f5f9;
+            padding-left: 30px;
+        }
+
+        .card {
+            background: #fdfdfd;
+            border: 1px solid #f1f5f9;
+            border-radius: 20px;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .card h3 {
+            font-size: 0.85rem;
+            color: #0b0c0c;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        .timer-val {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .history-list {
+            height: 180px;
+            overflow-y: auto;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .history-item { padding: 6px 0; border-bottom: 1px solid #f8fafc; }
+
+        .btn-reset {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-reset:hover { background: #0036cc; transform: scale(1.02); }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="game-side">
+            <div class="top-scores">
+                <div class="score-box x-score">
+                    <small>Player X</small>
+                    <span id="scoreX">0</span>
+                </div>
+                <div class="score-box draw-score">
+                    <small>Draws</small>
+                    <span id="scoreDraw">0</span>
+                </div>
+                <div class="score-box o-score">
+                    <small>Player O</small>
+                    <span id="scoreO">0</span>
+                </div>
+            </div>
+
+            <div class="turn-indicator" id="status">Player X's Turn</div>
+
+            <div class="board" id="board">
+                <div class="cell" data-index="0"></div>
+                <div class="cell" data-index="1"></div>
+                <div class="cell" data-index="2"></div>
+                <div class="cell" data-index="3"></div>
+                <div class="cell" data-index="4"></div>
+                <div class="cell" data-index="5"></div>
+                <div class="cell" data-index="6"></div>
+                <div class="cell" data-index="7"></div>
+                <div class="cell" data-index="8"></div>
+            </div>
+        </div>
+
+        <div class="stats-side">
+            <div class="card">
+                <h3>Current Session</h3>
+                <div class="timer-val" id="timer">00:00</div>
+                <p style="text-align: center; color: #94a3b8; font-weight: 600;">Match Duration</p>
+            </div>
+
+            <div class="card">
+                <h3>Match History</h3>
+                <div class="history-list" id="history">Waiting for matches...</div>
+            </div>
+
+            <button class="btn-reset" onclick="resetGame()">
+                <i class="fas fa-redo"></i> NEW MATCH
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentPlayer = "X";
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+        let gameActive = true;
+        let scoreX = 0; let scoreO = 0; let draws = 0;
+        let sec = 0; let timerInt;
+
+        // --- Sound Effects Logic ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(freq, type, duration) {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function playClickSound() { playSound(400, 'sine', 0.1); }
+        function playWinSound() { 
+            playSound(500, 'triangle', 0.2);
+            setTimeout(() => playSound(700, 'triangle', 0.3), 150);
+        }
+        function playDrawSound() { playSound(200, 'square', 0.3); }
+
+        // --- Original Logic ---
+        function startTimer() {
+            clearInterval(timerInt);
+            sec = 0;
+            timerInt = setInterval(() => {
+                if(gameActive) {
+                    sec++;
+                    let m = Math.floor(sec/60).toString().padStart(2,'0');
+                    let s = (sec%60).toString().padStart(2,'0');
+                    document.getElementById('timer').innerText = `${m}:${s}`;
+                }
+            }, 1000);
+        }
+
+        const winPatterns = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+        document.querySelectorAll('.cell').forEach(cell => {
+            cell.addEventListener('click', () => {
+                const i = cell.getAttribute('data-index');
+                if(gameState[i] !== "" || !gameActive) return;
+
+                playClickSound(); // Click sound added
+                gameState[i] = currentPlayer;
+                cell.innerText = currentPlayer;
+                cell.classList.add(currentPlayer === 'X' ? 'x-text' : 'o-text');
+                
+                checkGame();
+            });
+        });
+
+        function checkGame() {
+            let win = false;
+            for(let p of winPatterns) {
+                let [a,b,c] = p;
+                if(gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    p.forEach(idx => document.querySelectorAll('.cell')[idx].classList.add('winner-cell'));
+                    win = true; break;
+                }
+            }
+
+            if(win) {
+                playWinSound(); // Win sound added
+                document.getElementById('status').innerText = `Winner: Player ${currentPlayer}!`;
+                updateScore(currentPlayer);
+                addHistory(`Player ${currentPlayer} won (${sec}s)`);
+                gameActive = false;
+            } else if(!gameState.includes("")) {
+                playDrawSound(); // Draw sound added
+                document.getElementById('status').innerText = "Draw Match!";
+                draws++;
+                document.getElementById('scoreDraw').innerText = draws;
+                addHistory("Draw Match");
+                gameActive = false;
+            } else {
+                currentPlayer = currentPlayer === "X" ? "O" : "X";
+                document.getElementById('status').innerText = `Player ${currentPlayer}'s Turn`;
+                document.getElementById('status').style.color = (currentPlayer === "X") ? "var(--x-color)" : "var(--o-color)";
+            }
+        }
+
+        function updateScore(p) {
+            p === 'X' ? scoreX++ : scoreO++;
+            document.getElementById('scoreX').innerText = scoreX;
+            document.getElementById('scoreO').innerText = scoreO;
+        }
+
+        function addHistory(msg) {
+            const h = document.getElementById('history');
+            if(h.innerText.includes("Waiting")) h.innerHTML = "";
+            h.innerHTML = `<div class="history-item"><i class="fas fa-check-circle"></i> ${msg}</div>` + h.innerHTML;
+        }
+
+        function resetGame() {
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            gameActive = true;
+            currentPlayer = "X";
+            document.getElementById('status').innerText = "Player X's Turn";
+            document.getElementById('status').style.color = "#334155";
+            document.querySelectorAll('.cell').forEach(c => {
+                c.innerText = "";
+                c.className = "cell";
+            });
+            startTimer();
+        }
+
+        startTimer();
+    </script>
+</body>
+</html>
